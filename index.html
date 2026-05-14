@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Clever | Portal</title>
+<link rel="icon" type="image/x-icon" href="https://assets.clever.com/favicons/favicon.ico" />
+<style>
+    :root {
+        --primary: #336eed;
+        --bg: #180052;
+        --tile-bg: rgba(255, 255, 255, 0.07);
+    }
+
+    body { 
+        font-family: "Segoe UI", Tahoma, sans-serif; 
+        background: var(--bg); 
+        color: white; 
+        margin: 0; 
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        user-select: none;
+    }
+
+    /* Admin Panel (Hidden by default) */
+    #admin-panel {
+        display: none;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.9);
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid var(--primary);
+        z-index: 1000;
+        width: 300px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    }
+
+    #admin-panel input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+        background: #111;
+        border: 1px solid #444;
+        color: #00CC6A;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+
+    /* Tiles Grid */
+    #tiles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 25px;
+        width: 100%;
+        max-width: 1200px;
+        margin-top: 40px;
+    }
+
+    .tile {
+        background: var(--tile-bg);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tile:hover {
+        background: var(--primary);
+        transform: scale(1.05);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+    }
+
+    .tile-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        object-fit: cover;
+        background: rgba(0,0,0,0.2);
+    }
+
+    .tile-name {
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-align: center;
+    }
+
+    .edit-tools {
+        display: none;
+        margin-top: 10px;
+        gap: 5px;
+    }
+
+    .admin-active .edit-tools { display: flex; }
+
+    button {
+        cursor: pointer;
+        font-weight: bold;
+        border: none;
+        border-radius: 4px;
+    }
+
+    .launch-btn { background: #00CC6A; color: white; padding: 10px; width: 100%; }
+    .del-btn { background: #ff4d4d; color: white; padding: 5px 10px; }
+</style>
+</head>
+<body ondblclick="checkAdmin()">
+
+    <div style="text-align: center;">
+        <img src="https://assets.clever.com/favicons/favicon.ico" width="50" style="margin-bottom: 10px;">
+        <h1 style="font-weight: 300; margin: 0;">Portal Dashboard</h1>
+        <p style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">Double-click background for Admin Mode</p>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel">
+        <h3 style="margin-top: 0; color: var(--primary);">Add New Tile</h3>
+        <input type="text" id="new-name" placeholder="App Name">
+        <input type="url" id="new-icon" placeholder="Icon Image URL">
+        <input type="url" id="new-url" placeholder="jsDelivr URL">
+        <button class="launch-btn" onclick="addTile()">Add to Portal</button>
+        <button class="launch-btn" style="background: #444; margin-top: 5px;" onclick="closeAdmin()">Lock Panel</button>
+    </div>
+
+    <!-- The Grid -->
+    <div id="tiles-grid"></div>
+
+    <script>
+        let isAdmin = false;
+        let tiles = JSON.parse(localStorage.getItem('portal_tiles')) || [
+            { name: "Eaglercraft 1.8", icon: "https://files.catbox.moe/k2hclz.png", url: "https://cdn.jsdelivr.net/gh/coinbaselarper/svg@latest/logo.svg" }
+        ];
+
+        function checkAdmin() {
+            if (isAdmin) return;
+            const pass = prompt("Enter Admin Password:");
+            if (pass === "middlander") { // You can change this password
+                isAdmin = true;
+                document.body.classList.add('admin-active');
+                document.getElementById('admin-panel').style.display = 'block';
+                render();
+            }
+        }
+
+        function closeAdmin() {
+            isAdmin = false;
+            document.body.classList.remove('admin-active');
+            document.getElementById('admin-panel').style.display = 'none';
+            render();
+        }
+
+        function addTile() {
+            const name = document.getElementById('new-name').value;
+            const icon = document.getElementById('new-icon').value || 'https://assets.clever.com/favicons/favicon.ico';
+            const url = document.getElementById('new-url').value;
+
+            if (!name || !url) return alert("Name and URL are required!");
+
+            tiles.push({ name, icon, url });
+            localStorage.setItem('portal_tiles', JSON.stringify(tiles));
+            
+            // Reset fields
+            document.getElementById('new-name').value = '';
+            document.getElementById('new-icon').value = '';
+            document.getElementById('new-url').value = '';
+            render();
+        }
+
+        function deleteTile(index, e) {
+            e.stopPropagation();
+            if (confirm("Delete this tile?")) {
+                tiles.splice(index, 1);
+                localStorage.setItem('portal_tiles', JSON.stringify(tiles));
+                render();
+            }
+        }
+
+        function launch(url) {
+            const win = window.open('about:blank', '_blank');
+            if (!win) return alert("Pop-up blocked! Enable them to launch.");
+
+            const doc = win.document;
+            doc.title = "Clever | Portal";
+            
+            // Disguise Icon
+            const link = doc.createElement('link');
+            link.rel = 'icon';
+            link.href = 'https://assets.clever.com/favicons/favicon.ico';
+            doc.head.appendChild(link);
+
+            // Container
+            doc.body.style.margin = '0';
+            doc.body.style.height = '100vh';
+            doc.body.style.background = '#000';
+            
+            const iframe = doc.createElement('iframe');
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            iframe.style.border = 'none';
+            iframe.allow = "fullscreen; autoplay; pointer-lock";
+            iframe.src = url;
+            
+            doc.body.appendChild(iframe);
+
+            // Hide the portal on the school machine
+            window.location.replace("https://classroom.google.com");
+        }
+
+        function render() {
+            const grid = document.getElementById('tiles-grid');
+            grid.innerHTML = '';
+
+            tiles.forEach((t, i) => {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.onclick = () => launch(t.url);
+                tile.innerHTML = `
+                    <img src="${t.icon}" class="tile-icon">
+                    <div class="tile-name">${t.name}</div>
+                    <div class="edit-tools">
+                        <button class="del-btn" onclick="deleteTile(${i}, event)">Delete</button>
+                    </div>
+                `;
+                grid.appendChild(tile);
+            });
+        }
+
+        render();
+    </script>
+</body>
+</html>

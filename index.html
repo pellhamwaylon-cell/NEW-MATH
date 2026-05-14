@@ -25,21 +25,19 @@
         user-select: none;
     }
 
-    /* Admin Panel (Hidden by default) */
+    /* Admin Panel */
     #admin-panel {
         display: none;
         position: fixed;
         top: 20px;
         right: 20px;
-        background: rgba(0, 0, 0, 0.9);
+        background: rgba(0, 0, 0, 0.95);
         padding: 20px;
         border-radius: 12px;
         border: 1px solid var(--primary);
         z-index: 1000;
-        width: 350px;
+        width: 320px;
         box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-        max-height: 90vh;
-        overflow-y: auto;
     }
 
     #admin-panel input, #admin-panel textarea {
@@ -51,12 +49,6 @@
         color: #00CC6A;
         border-radius: 4px;
         box-sizing: border-box;
-        font-family: "Segoe UI", Tahoma, sans-serif;
-    }
-
-    #admin-panel textarea {
-        resize: vertical;
-        min-height: 60px;
     }
 
     /* Tiles Grid */
@@ -80,9 +72,7 @@
         justify-content: center;
         cursor: pointer;
         transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        position: relative;
-        overflow: hidden;
-        min-height: 280px;
+        text-align: center;
     }
 
     .tile:hover {
@@ -100,57 +90,22 @@
         background: rgba(0,0,0,0.2);
     }
 
-    .tile-name {
-        font-weight: 600;
-        font-size: 1.1rem;
-        text-align: center;
-        margin-bottom: 8px;
-    }
-
-    .tile-description {
-        font-size: 0.85rem;
-        text-align: center;
-        opacity: 0.8;
-        margin-bottom: 10px;
-        line-height: 1.3;
-    }
-
-    .tile-timestamp {
-        font-size: 0.75rem;
-        opacity: 0.6;
-        margin-bottom: 12px;
-    }
-
     .edit-tools {
         display: none;
         margin-top: 10px;
-        gap: 5px;
-        width: 100%;
-        flex-wrap: wrap;
-        justify-content: center;
     }
 
-    .admin-active .edit-tools { display: flex; }
+    .admin-active .edit-tools { display: block; }
 
     button {
         cursor: pointer;
         font-weight: bold;
         border: none;
         border-radius: 4px;
-        font-size: 0.9rem;
     }
 
     .launch-btn { background: #00CC6A; color: white; padding: 10px; width: 100%; }
-    .del-btn { background: #ff4d4d; color: white; padding: 5px 10px; font-size: 0.85rem; }
-    .export-btn { background: #4d9dff; color: white; padding: 10px; width: 100%; margin-top: 5px; }
-    .secondary-btn { background: #444; color: white; padding: 10px; width: 100%; margin-top: 5px; }
-
-    .label {
-        font-size: 0.85rem;
-        color: var(--primary);
-        margin-top: 10px;
-        margin-bottom: 3px;
-    }
+    .del-btn { background: #ff4d4d; color: white; padding: 5px 10px; margin-top: 10px; }
 </style>
 </head>
 <body ondblclick="checkAdmin()">
@@ -161,42 +116,23 @@
         <p style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">Double-click background for Admin Mode</p>
     </div>
 
-    <!-- Admin Panel -->
     <div id="admin-panel">
         <h3 style="margin-top: 0; color: var(--primary);">Add New Tile</h3>
-        
-        <div class="label">App Name *</div>
-        <input type="text" id="new-name" placeholder="e.g., Eaglercraft 1.8">
-        
-        <div class="label">Description</div>
-        <textarea id="new-description" placeholder="Brief description of the app"></textarea>
-        
-        <div class="label">Icon Image URL *</div>
-        <input type="url" id="new-icon" placeholder="https://example.com/icon.png">
-        
-        <div class="label">App/Launch URL *</div>
-        <input type="url" id="new-url" placeholder="https://example.com/app">
-        
+        <input type="text" id="new-name" placeholder="App Name">
+        <input type="url" id="new-icon" placeholder="Icon URL">
+        <input type="url" id="new-url" placeholder="jsDelivr/Githack URL">
         <button class="launch-btn" onclick="addTile()">Add to Portal</button>
-        
-        <button class="export-btn" onclick="exportHTML()">📥 Export Full HTML</button>
-        <button class="secondary-btn" onclick="importJSON()">📤 Import from JSON</button>
-        <button class="secondary-btn" onclick="closeAdmin()">Lock Panel</button>
+        <button class="launch-btn" style="background: #444; margin-top: 5px;" onclick="closeAdmin()">Lock Panel</button>
+        <p style="font-size: 0.7rem; color: #888; margin-top: 10px;">Double-click background to hide</p>
     </div>
 
-    <!-- The Grid -->
     <div id="tiles-grid"></div>
 
     <script>
         let isAdmin = false;
+        // Loads your saved tiles from browser memory
         let tiles = JSON.parse(localStorage.getItem('portal_tiles')) || [
-            { 
-                name: "Eaglercraft 1.8", 
-                description: "Minecraft in your browser",
-                icon: "https://files.catbox.moe/k2hclz.png", 
-                url: "https://cdn.jsdelivr.net/gh/coinbaselarper/svg@latest/logo.svg",
-                timestamp: new Date().toISOString()
-            }
+            { name: "Eaglercraft 1.8", icon: "https://files.catbox.moe/k2hclz.png", url: "https://cdn.jsdelivr.net/gh/coinbaselarper/svg@latest/logo.svg" }
         ];
 
         function checkAdmin() {
@@ -219,23 +155,18 @@
 
         function addTile() {
             const name = document.getElementById('new-name').value;
-            const description = document.getElementById('new-description').value;
             const icon = document.getElementById('new-icon').value || 'https://assets.clever.com/favicons/favicon.ico';
             const url = document.getElementById('new-url').value;
 
             if (!name || !url) return alert("Name and URL are required!");
 
-            const timestamp = new Date().toISOString();
-            tiles.push({ name, description, icon, url, timestamp });
+            tiles.push({ name, icon, url });
             localStorage.setItem('portal_tiles', JSON.stringify(tiles));
             
-            // Reset fields
             document.getElementById('new-name').value = '';
-            document.getElementById('new-description').value = '';
             document.getElementById('new-icon').value = '';
             document.getElementById('new-url').value = '';
             render();
-            alert("Tile added! Now export the HTML to save it permanently.");
         }
 
         function deleteTile(index, e) {
@@ -247,548 +178,18 @@
             }
         }
 
-        function exportHTML() {
-            // Create the tiles array code
-            const tilesCode = JSON.stringify(tiles, null, 4);
-            
-            const fullHTML = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Clever | Portal</title>
-<link rel="icon" type="image/x-icon" href="https://assets.clever.com/favicons/favicon.ico" />
-<style>
-    :root {
-        --primary: #336eed;
-        --bg: #180052;
-        --tile-bg: rgba(255, 255, 255, 0.07);
-    }
-
-    body { 
-        font-family: "Segoe UI", Tahoma, sans-serif; 
-        background: var(--bg); 
-        color: white; 
-        margin: 0; 
-        padding: 40px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        user-select: none;
-    }
-
-    /* Admin Panel (Hidden by default) */
-    #admin-panel {
-        display: none;
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: rgba(0, 0, 0, 0.9);
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px solid var(--primary);
-        z-index: 1000;
-        width: 350px;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-        max-height: 90vh;
-        overflow-y: auto;
-    }
-
-    #admin-panel input, #admin-panel textarea {
-        width: 100%;
-        padding: 10px;
-        margin-bottom: 10px;
-        background: #111;
-        border: 1px solid #444;
-        color: #00CC6A;
-        border-radius: 4px;
-        box-sizing: border-box;
-        font-family: "Segoe UI", Tahoma, sans-serif;
-    }
-
-    #admin-panel textarea {
-        resize: vertical;
-        min-height: 60px;
-    }
-
-    /* Tiles Grid */
-    #tiles-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 25px;
-        width: 100%;
-        max-width: 1200px;
-        margin-top: 40px;
-    }
-
-    .tile {
-        background: var(--tile-bg);
-        border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 16px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        position: relative;
-        overflow: hidden;
-        min-height: 280px;
-    }
-
-    .tile:hover {
-        background: var(--primary);
-        transform: scale(1.05);
-        box-shadow: 0 15px 30px rgba(0,0,0,0.4);
-    }
-
-    .tile-icon {
-        width: 80px;
-        height: 80px;
-        border-radius: 12px;
-        margin-bottom: 12px;
-        object-fit: cover;
-        background: rgba(0,0,0,0.2);
-    }
-
-    .tile-name {
-        font-weight: 600;
-        font-size: 1.1rem;
-        text-align: center;
-        margin-bottom: 8px;
-    }
-
-    .tile-description {
-        font-size: 0.85rem;
-        text-align: center;
-        opacity: 0.8;
-        margin-bottom: 10px;
-        line-height: 1.3;
-    }
-
-    .tile-timestamp {
-        font-size: 0.75rem;
-        opacity: 0.6;
-        margin-bottom: 12px;
-    }
-
-    .edit-tools {
-        display: none;
-        margin-top: 10px;
-        gap: 5px;
-        width: 100%;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .admin-active .edit-tools { display: flex; }
-
-    button {
-        cursor: pointer;
-        font-weight: bold;
-        border: none;
-        border-radius: 4px;
-        font-size: 0.9rem;
-    }
-
-    .launch-btn { background: #00CC6A; color: white; padding: 10px; width: 100%; }
-    .del-btn { background: #ff4d4d; color: white; padding: 5px 10px; font-size: 0.85rem; }
-    .export-btn { background: #4d9dff; color: white; padding: 10px; width: 100%; margin-top: 5px; }
-    .secondary-btn { background: #444; color: white; padding: 10px; width: 100%; margin-top: 5px; }
-
-    .label {
-        font-size: 0.85rem;
-        color: var(--primary);
-        margin-top: 10px;
-        margin-bottom: 3px;
-    }
-</style>
-</head>
-<body ondblclick="checkAdmin()">
-
-    <div style="text-align: center;">
-        <img src="https://assets.clever.com/favicons/favicon.ico" width="50" style="margin-bottom: 10px;">
-        <h1 style="font-weight: 300; margin: 0;">Portal Dashboard</h1>
-        <p style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">Double-click background for Admin Mode</p>
-    </div>
-
-    <!-- Admin Panel -->
-    <div id="admin-panel">
-        <h3 style="margin-top: 0; color: var(--primary);">Add New Tile</h3>
-        
-        <div class="label">App Name *</div>
-        <input type="text" id="new-name" placeholder="e.g., Eaglercraft 1.8">
-        
-        <div class="label">Description</div>
-        <textarea id="new-description" placeholder="Brief description of the app"></textarea>
-        
-        <div class="label">Icon Image URL *</div>
-        <input type="url" id="new-icon" placeholder="https://example.com/icon.png">
-        
-        <div class="label">App/Launch URL *</div>
-        <input type="url" id="new-url" placeholder="https://example.com/app">
-        
-        <button class="launch-btn" onclick="addTile()">Add to Portal</button>
-        
-        <button class="export-btn" onclick="exportHTML()">📥 Export Full HTML</button>
-        <button class="secondary-btn" onclick="importJSON()">📤 Import from JSON</button>
-        <button class="secondary-btn" onclick="closeAdmin()">Lock Panel</button>
-    </div>
-
-    <!-- The Grid -->
-    <div id="tiles-grid"></div>
-
-    <script>
-        let isAdmin = false;
-        let tiles = ${tilesCode};
-
-        function checkAdmin() {
-            if (isAdmin) return;
-            const pass = prompt("Enter Admin Password:");
-            if (pass === "middlander") {
-                isAdmin = true;
-                document.body.classList.add('admin-active');
-                document.getElementById('admin-panel').style.display = 'block';
-                render();
-            }
-        }
-
-        function closeAdmin() {
-            isAdmin = false;
-            document.body.classList.remove('admin-active');
-            document.getElementById('admin-panel').style.display = 'none';
-            render();
-        }
-
-        function addTile() {
-            const name = document.getElementById('new-name').value;
-            const description = document.getElementById('new-description').value;
-            const icon = document.getElementById('new-icon').value || 'https://assets.clever.com/favicons/favicon.ico';
-            const url = document.getElementById('new-url').value;
-
-            if (!name || !url) return alert("Name and URL are required!");
-
-            const timestamp = new Date().toISOString();
-            tiles.push({ name, description, icon, url, timestamp });
-            localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-            
-            // Reset fields
-            document.getElementById('new-name').value = '';
-            document.getElementById('new-description').value = '';
-            document.getElementById('new-icon').value = '';
-            document.getElementById('new-url').value = '';
-            render();
-            alert("Tile added! Now export the HTML to save it permanently.");
-        }
-
-        function deleteTile(index, e) {
-            e.stopPropagation();
-            if (confirm("Delete this tile?")) {
-                tiles.splice(index, 1);
-                localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-                render();
-            }
-        }
-
-        function exportHTML() {
-            // Create the tiles array code
-            const tilesCode = JSON.stringify(tiles, null, 4);
-            
-            const fullHTML = \`<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Clever | Portal</title>
-<link rel="icon" type="image/x-icon" href="https://assets.clever.com/favicons/favicon.ico" />
-<style>
-    :root {
-        --primary: #336eed;
-        --bg: #180052;
-        --tile-bg: rgba(255, 255, 255, 0.07);
-    }
-
-    body { 
-        font-family: "Segoe UI", Tahoma, sans-serif; 
-        background: var(--bg); 
-        color: white; 
-        margin: 0; 
-        padding: 40px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        user-select: none;
-    }
-
-    /* Admin Panel (Hidden by default) */
-    #admin-panel {
-        display: none;
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: rgba(0, 0, 0, 0.9);
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px solid var(--primary);
-        z-index: 1000;
-        width: 350px;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-        max-height: 90vh;
-        overflow-y: auto;
-    }
-
-    #admin-panel input, #admin-panel textarea {
-        width: 100%;
-        padding: 10px;
-        margin-bottom: 10px;
-        background: #111;
-        border: 1px solid #444;
-        color: #00CC6A;
-        border-radius: 4px;
-        box-sizing: border-box;
-        font-family: "Segoe UI", Tahoma, sans-serif;
-    }
-
-    #admin-panel textarea {
-        resize: vertical;
-        min-height: 60px;
-    }
-
-    /* Tiles Grid */
-    #tiles-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 25px;
-        width: 100%;
-        max-width: 1200px;
-        margin-top: 40px;
-    }
-
-    .tile {
-        background: var(--tile-bg);
-        border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 16px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        position: relative;
-        overflow: hidden;
-        min-height: 280px;
-    }
-
-    .tile:hover {
-        background: var(--primary);
-        transform: scale(1.05);
-        box-shadow: 0 15px 30px rgba(0,0,0,0.4);
-    }
-
-    .tile-icon {
-        width: 80px;
-        height: 80px;
-        border-radius: 12px;
-        margin-bottom: 12px;
-        object-fit: cover;
-        background: rgba(0,0,0,0.2);
-    }
-
-    .tile-name {
-        font-weight: 600;
-        font-size: 1.1rem;
-        text-align: center;
-        margin-bottom: 8px;
-    }
-
-    .tile-description {
-        font-size: 0.85rem;
-        text-align: center;
-        opacity: 0.8;
-        margin-bottom: 10px;
-        line-height: 1.3;
-    }
-
-    .tile-timestamp {
-        font-size: 0.75rem;
-        opacity: 0.6;
-        margin-bottom: 12px;
-    }
-
-    .edit-tools {
-        display: none;
-        margin-top: 10px;
-        gap: 5px;
-        width: 100%;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .admin-active .edit-tools { display: flex; }
-
-    button {
-        cursor: pointer;
-        font-weight: bold;
-        border: none;
-        border-radius: 4px;
-        font-size: 0.9rem;
-    }
-
-    .launch-btn { background: #00CC6A; color: white; padding: 10px; width: 100%; }
-    .del-btn { background: #ff4d4d; color: white; padding: 5px 10px; font-size: 0.85rem; }
-    .export-btn { background: #4d9dff; color: white; padding: 10px; width: 100%; margin-top: 5px; }
-    .secondary-btn { background: #444; color: white; padding: 10px; width: 100%; margin-top: 5px; }
-
-    .label {
-        font-size: 0.85rem;
-        color: var(--primary);
-        margin-top: 10px;
-        margin-bottom: 3px;
-    }
-</style>
-</head>
-<body ondblclick="checkAdmin()">
-
-    <div style="text-align: center;">
-        <img src="https://assets.clever.com/favicons/favicon.ico" width="50" style="margin-bottom: 10px;">
-        <h1 style="font-weight: 300; margin: 0;">Portal Dashboard</h1>
-        <p style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">Double-click background for Admin Mode</p>
-    </div>
-
-    <!-- Admin Panel -->
-    <div id="admin-panel">
-        <h3 style="margin-top: 0; color: var(--primary);">Add New Tile</h3>
-        
-        <div class="label">App Name *</div>
-        <input type="text" id="new-name" placeholder="e.g., Eaglercraft 1.8">
-        
-        <div class="label">Description</div>
-        <textarea id="new-description" placeholder="Brief description of the app"></textarea>
-        
-        <div class="label">Icon Image URL *</div>
-        <input type="url" id="new-icon" placeholder="https://example.com/icon.png">
-        
-        <div class="label">App/Launch URL *</div>
-        <input type="url" id="new-url" placeholder="https://example.com/app">
-        
-        <button class="launch-btn" onclick="addTile()">Add to Portal</button>
-        
-        <button class="export-btn" onclick="exportHTML()">📥 Export Full HTML</button>
-        <button class="secondary-btn" onclick="importJSON()">📤 Import from JSON</button>
-        <button class="secondary-btn" onclick="closeAdmin()">Lock Panel</button>
-    </div>
-
-    <!-- The Grid -->
-    <div id="tiles-grid"></div>
-
-    <script>
-        let isAdmin = false;
-        let tiles = \${tilesCode};
-
-        function checkAdmin() {
-            if (isAdmin) return;
-            const pass = prompt("Enter Admin Password:");
-            if (pass === "middlander") {
-                isAdmin = true;
-                document.body.classList.add('admin-active');
-                document.getElementById('admin-panel').style.display = 'block';
-                render();
-            }
-        }
-
-        function closeAdmin() {
-            isAdmin = false;
-            document.body.classList.remove('admin-active');
-            document.getElementById('admin-panel').style.display = 'none';
-            render();
-        }
-
-        function addTile() {
-            const name = document.getElementById('new-name').value;
-            const description = document.getElementById('new-description').value;
-            const icon = document.getElementById('new-icon').value || 'https://assets.clever.com/favicons/favicon.ico';
-            const url = document.getElementById('new-url').value;
-
-            if (!name || !url) return alert("Name and URL are required!");
-
-            const timestamp = new Date().toISOString();
-            tiles.push({ name, description, icon, url, timestamp });
-            localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-            
-            // Reset fields
-            document.getElementById('new-name').value = '';
-            document.getElementById('new-description').value = '';
-            document.getElementById('new-icon').value = '';
-            document.getElementById('new-url').value = '';
-            render();
-            alert("Tile added! Now export the HTML to save it permanently.");
-        }
-
-        function deleteTile(index, e) {
-            e.stopPropagation();
-            if (confirm("Delete this tile?")) {
-                tiles.splice(index, 1);
-                localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-                render();
-            }
-        }
-
-        function exportHTML() {
-            const tilesCode = JSON.stringify(tiles, null, 4);
-            
-            // This creates the export code - copy from browser console
-            console.log('TILES ARRAY:');
-            console.log(tilesCode);
-            
-            // Create a downloadable file
-            const element = document.createElement('a');
-            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(tilesCode));
-            element.setAttribute('download', 'portal-tiles.json');
-            element.style.display = 'none';
-            document.body.appendChild(element);
-            element.click();
-            document.body.removeChild(element);
-            
-            alert('✅ Tiles exported as JSON file. To update GitHub:\\n1. Download the index.html from GitHub\\n2. Open browser console (F12 > Console)\\n3. Paste: let tiles = [PASTE YOUR JSON HERE]\\n4. Export a fresh HTML copy');
-        }
-
-        function importJSON() {
-            const jsonInput = prompt('Paste your JSON tiles array here:', JSON.stringify(tiles, null, 2));
-            if (!jsonInput) return;
-            
-            try {
-                const imported = JSON.parse(jsonInput);
-                if (Array.isArray(imported)) {
-                    tiles = imported;
-                    localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-                    render();
-                    alert('✅ Tiles imported successfully!');
-                } else {
-                    alert('❌ Invalid format. Must be a JSON array.');
-                }
-            } catch (e) {
-                alert('❌ Invalid JSON: ' + e.message);
-            }
-        }
-
         function launch(url) {
             const win = window.open('about:blank', '_blank');
-            if (!win) return alert("Pop-up blocked! Enable them to launch.");
+            if (!win) return alert("Pop-up blocked!");
 
             const doc = win.document;
             doc.title = "Clever | Portal";
             
-            // Disguise Icon
             const link = doc.createElement('link');
             link.rel = 'icon';
             link.href = 'https://assets.clever.com/favicons/favicon.ico';
             doc.head.appendChild(link);
 
-            // Container
             doc.body.style.margin = '0';
             doc.body.style.height = '100vh';
             doc.body.style.background = '#000';
@@ -801,8 +202,6 @@
             iframe.src = url;
             
             doc.body.appendChild(iframe);
-
-            // Hide the portal on the school machine
             window.location.replace("https://classroom.google.com");
         }
 
@@ -814,382 +213,13 @@
                 const tile = document.createElement('div');
                 tile.className = 'tile';
                 tile.onclick = () => launch(t.url);
-                
-                const timestamp = t.timestamp ? new Date(t.timestamp).toLocaleDateString() : '';
-                
-                tile.innerHTML = \`
-                    <img src="\${t.icon}" class="tile-icon" onerror="this.src='https://assets.clever.com/favicons/favicon.ico'">
-                    <div class="tile-name">\${t.name}</div>
-                    \${t.description ? \`<div class="tile-description">\${t.description}</div>\` : ''}
-                    \${timestamp ? \`<div class="tile-timestamp">Added: \${timestamp}</div>\` : ''}
+                tile.innerHTML = `
+                    <img src="${t.icon}" class="tile-icon">
+                    <div class="tile-name">${t.name}</div>
                     <div class="edit-tools">
-                        <button class="del-btn" onclick="deleteTile(\${i}, event)">Delete</button>
+                        <button class="del-btn" onclick="deleteTile(${i}, event)">Delete</button>
                     </div>
-                \`;
-                grid.appendChild(tile);
-            });
-        }
-
-        render();
-    </script>
-</body>
-</html>\`;
-
-            // Download the HTML file
-            const element = document.createElement('a');
-            element.setAttribute('href', 'data:text/html;charset=utf-8,' + encodeURIComponent(fullHTML));
-            element.setAttribute('download', 'index.html');
-            element.style.display = 'none';
-            document.body.appendChild(element);
-            element.click();
-            document.body.removeChild(element);
-            
-            alert('✅ Full HTML exported! You can now upload it to GitHub.');
-        }
-
-        function importJSON() {
-            const jsonInput = prompt('Paste your JSON tiles array here:', JSON.stringify(tiles, null, 2));
-            if (!jsonInput) return;
-            
-            try {
-                const imported = JSON.parse(jsonInput);
-                if (Array.isArray(imported)) {
-                    tiles = imported;
-                    localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-                    render();
-                    alert('✅ Tiles imported successfully!');
-                } else {
-                    alert('❌ Invalid format. Must be a JSON array.');
-                }
-            } catch (e) {
-                alert('❌ Invalid JSON: ' + e.message);
-            }
-        }
-
-        function launch(url) {
-            const win = window.open('about:blank', '_blank');
-            if (!win) return alert("Pop-up blocked! Enable them to launch.");
-
-            const doc = win.document;
-            doc.title = "Clever | Portal";
-            
-            // Disguise Icon
-            const link = doc.createElement('link');
-            link.rel = 'icon';
-            link.href = 'https://assets.clever.com/favicons/favicon.ico';
-            doc.head.appendChild(link);
-
-            // Container
-            doc.body.style.margin = '0';
-            doc.body.style.height = '100vh';
-            doc.body.style.background = '#000';
-            
-            const iframe = doc.createElement('iframe');
-            iframe.style.width = '100%';
-            iframe.style.height = '100%';
-            iframe.style.border = 'none';
-            iframe.allow = "fullscreen; autoplay; pointer-lock";
-            iframe.src = url;
-            
-            doc.body.appendChild(iframe);
-
-            // Hide the portal on the school machine
-            window.location.replace("https://classroom.google.com");
-        }
-
-        function render() {
-            const grid = document.getElementById('tiles-grid');
-            grid.innerHTML = '';
-
-            tiles.forEach((t, i) => {
-                const tile = document.createElement('div');
-                tile.className = 'tile';
-                tile.onclick = () => launch(t.url);
-                
-                const timestamp = t.timestamp ? new Date(t.timestamp).toLocaleDateString() : '';
-                
-                tile.innerHTML = \`
-                    <img src="\${t.icon}" class="tile-icon" onerror="this.src='https://assets.clever.com/favicons/favicon.ico'">
-                    <div class="tile-name">\${t.name}</div>
-                    \${t.description ? \`<div class="tile-description">\${t.description}</div>\` : ''}
-                    \${timestamp ? \`<div class="tile-timestamp">Added: \${timestamp}</div>\` : ''}
-                    <div class="edit-tools">
-                        <button class="del-btn" onclick="deleteTile(\${i}, event)">Delete</button>
-                    </div>
-                \`;
-                grid.appendChild(tile);
-            });
-        }
-
-        render();
-    </script>
-</body>
-</html>\`;
-
-            // Download the HTML file
-            const element = document.createElement('a');
-            element.setAttribute('href', 'data:text/html;charset=utf-8,' + encodeURIComponent(fullHTML));
-            element.setAttribute('download', 'index.html');
-            element.style.display = 'none';
-            document.body.appendChild(element);
-            element.click();
-            document.body.removeChild(element);
-            
-            alert('✅ Full HTML exported! You can now upload it to GitHub.');
-        }
-
-        function importJSON() {
-            const jsonInput = prompt('Paste your JSON tiles array here:', JSON.stringify(tiles, null, 2));
-            if (!jsonInput) return;
-            
-            try {
-                const imported = JSON.parse(jsonInput);
-                if (Array.isArray(imported)) {
-                    tiles = imported;
-                    localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-                    render();
-                    alert('✅ Tiles imported successfully!');
-                } else {
-                    alert('❌ Invalid format. Must be a JSON array.');
-                }
-            } catch (e) {
-                alert('❌ Invalid JSON: ' + e.message);
-            }
-        }
-
-        function launch(url) {
-            const win = window.open('about:blank', '_blank');
-            if (!win) return alert("Pop-up blocked! Enable them to launch.");
-
-            const doc = win.document;
-            doc.title = "Clever | Portal";
-            
-            // Disguise Icon
-            const link = doc.createElement('link');
-            link.rel = 'icon';
-            link.href = 'https://assets.clever.com/favicons/favicon.ico';
-            doc.head.appendChild(link);
-
-            // Container
-            doc.body.style.margin = '0';
-            doc.body.style.height = '100vh';
-            doc.body.style.background = '#000';
-            
-            const iframe = doc.createElement('iframe');
-            iframe.style.width = '100%';
-            iframe.style.height = '100%';
-            iframe.style.border = 'none';
-            iframe.allow = "fullscreen; autoplay; pointer-lock";
-            iframe.src = url;
-            
-            doc.body.appendChild(iframe);
-
-            // Hide the portal on the school machine
-            window.location.replace("https://classroom.google.com");
-        }
-
-        function render() {
-            const grid = document.getElementById('tiles-grid');
-            grid.innerHTML = '';
-
-            tiles.forEach((t, i) => {
-                const tile = document.createElement('div');
-                tile.className = 'tile';
-                tile.onclick = () => launch(t.url);
-                
-                const timestamp = t.timestamp ? new Date(t.timestamp).toLocaleDateString() : '';
-                
-                tile.innerHTML = \`
-                    <img src="\${t.icon}" class="tile-icon" onerror="this.src='https://assets.clever.com/favicons/favicon.ico'">
-                    <div class="tile-name">\${t.name}</div>
-                    \${t.description ? \`<div class="tile-description">\${t.description}</div>\` : ''}
-                    \${timestamp ? \`<div class="tile-timestamp">Added: \${timestamp}</div>\` : ''}
-                    <div class="edit-tools">
-                        <button class="del-btn" onclick="deleteTile(\${i}, event)">Delete</button>
-                    </div>
-                \`;
-                grid.appendChild(tile);
-            });
-        }
-
-        render();
-    </script>
-</body>
-</html>`;
-
-            // Download the HTML file
-            const element = document.createElement('a');
-            element.setAttribute('href', 'data:text/html;charset=utf-8,' + encodeURIComponent(fullHTML));
-            element.setAttribute('download', 'index.html');
-            element.style.display = 'none';
-            document.body.appendChild(element);
-            element.click();
-            document.body.removeChild(element);
-            
-            alert('✅ Full HTML exported! You can now upload it to GitHub.');
-        }
-
-        function importJSON() {
-            const jsonInput = prompt('Paste your JSON tiles array here:', JSON.stringify(tiles, null, 2));
-            if (!jsonInput) return;
-            
-            try {
-                const imported = JSON.parse(jsonInput);
-                if (Array.isArray(imported)) {
-                    tiles = imported;
-                    localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-                    render();
-                    alert('✅ Tiles imported successfully!');
-                } else {
-                    alert('❌ Invalid format. Must be a JSON array.');
-                }
-            } catch (e) {
-                alert('❌ Invalid JSON: ' + e.message);
-            }
-        }
-
-        function launch(url) {
-            const win = window.open('about:blank', '_blank');
-            if (!win) return alert("Pop-up blocked! Enable them to launch.");
-
-            const doc = win.document;
-            doc.title = "Clever | Portal";
-            
-            // Disguise Icon
-            const link = doc.createElement('link');
-            link.rel = 'icon';
-            link.href = 'https://assets.clever.com/favicons/favicon.ico';
-            doc.head.appendChild(link);
-
-            // Container
-            doc.body.style.margin = '0';
-            doc.body.style.height = '100vh';
-            doc.body.style.background = '#000';
-            
-            const iframe = doc.createElement('iframe');
-            iframe.style.width = '100%';
-            iframe.style.height = '100%';
-            iframe.style.border = 'none';
-            iframe.allow = "fullscreen; autoplay; pointer-lock";
-            iframe.src = url;
-            
-            doc.body.appendChild(iframe);
-
-            // Hide the portal on the school machine
-            window.location.replace("https://classroom.google.com");
-        }
-
-        function render() {
-            const grid = document.getElementById('tiles-grid');
-            grid.innerHTML = '';
-
-            tiles.forEach((t, i) => {
-                const tile = document.createElement('div');
-                tile.className = 'tile';
-                tile.onclick = () => launch(t.url);
-                
-                const timestamp = t.timestamp ? new Date(t.timestamp).toLocaleDateString() : '';
-                
-                tile.innerHTML = \`
-                    <img src="\${t.icon}" class="tile-icon" onerror="this.src='https://assets.clever.com/favicons/favicon.ico'">
-                    <div class="tile-name">\${t.name}</div>
-                    \${t.description ? \`<div class="tile-description">\${t.description}</div>\` : ''}
-                    \${timestamp ? \`<div class="tile-timestamp">Added: \${timestamp}</div>\` : ''}
-                    <div class="edit-tools">
-                        <button class="del-btn" onclick="deleteTile(\${i}, event)">Delete</button>
-                    </div>
-                \`;
-                grid.appendChild(tile);
-            });
-        }
-
-        render();
-    </script>
-</body>
-</html>`;
-
-            // Download the HTML file
-            const element = document.createElement('a');
-            element.setAttribute('href', 'data:text/html;charset=utf-8,' + encodeURIComponent(fullHTML));
-            element.setAttribute('download', 'index.html');
-            element.style.display = 'none';
-            document.body.appendChild(element);
-            element.click();
-            document.body.removeChild(element);
-            
-            alert('✅ Full HTML exported! You can now upload it to GitHub.');
-        }
-
-        function importJSON() {
-            const jsonInput = prompt('Paste your JSON tiles array here:', JSON.stringify(tiles, null, 2));
-            if (!jsonInput) return;
-            
-            try {
-                const imported = JSON.parse(jsonInput);
-                if (Array.isArray(imported)) {
-                    tiles = imported;
-                    localStorage.setItem('portal_tiles', JSON.stringify(tiles));
-                    render();
-                    alert('✅ Tiles imported successfully!');
-                } else {
-                    alert('❌ Invalid format. Must be a JSON array.');
-                }
-            } catch (e) {
-                alert('❌ Invalid JSON: ' + e.message);
-            }
-        }
-
-        function launch(url) {
-            const win = window.open('about:blank', '_blank');
-            if (!win) return alert("Pop-up blocked! Enable them to launch.");
-
-            const doc = win.document;
-            doc.title = "Clever | Portal";
-            
-            // Disguise Icon
-            const link = doc.createElement('link');
-            link.rel = 'icon';
-            link.href = 'https://assets.clever.com/favicons/favicon.ico';
-            doc.head.appendChild(link);
-
-            // Container
-            doc.body.style.margin = '0';
-            doc.body.style.height = '100vh';
-            doc.body.style.background = '#000';
-            
-            const iframe = doc.createElement('iframe');
-            iframe.style.width = '100%';
-            iframe.style.height = '100%';
-            iframe.style.border = 'none';
-            iframe.allow = "fullscreen; autoplay; pointer-lock";
-            iframe.src = url;
-            
-            doc.body.appendChild(iframe);
-
-            // Hide the portal on the school machine
-            window.location.replace("https://classroom.google.com");
-        }
-
-        function render() {
-            const grid = document.getElementById('tiles-grid');
-            grid.innerHTML = '';
-
-            tiles.forEach((t, i) => {
-                const tile = document.createElement('div');
-                tile.className = 'tile';
-                tile.onclick = () => launch(t.url);
-                
-                const timestamp = t.timestamp ? new Date(t.timestamp).toLocaleDateString() : '';
-                
-                tile.innerHTML = \`
-                    <img src="\${t.icon}" class="tile-icon" onerror="this.src='https://assets.clever.com/favicons/favicon.ico'">
-                    <div class="tile-name">\${t.name}</div>
-                    \${t.description ? \`<div class="tile-description">\${t.description}</div>\` : ''}
-                    \${timestamp ? \`<div class="tile-timestamp">Added: \${timestamp}</div>\` : ''}
-                    <div class="edit-tools">
-                        <button class="del-btn" onclick="deleteTile(\${i}, event)">Delete</button>
-                    </div>
-                \`;
+                `;
                 grid.appendChild(tile);
             });
         }
